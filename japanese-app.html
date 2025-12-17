@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N5 日文攻略 (完整版)</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --text-color: #ffffff;
+            --accent-color: #a2d2ff;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            min-height: 100vh;
+            padding: 20px 20px 100px 20px; /* 底部留白給導覽列 */
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        h1, h2, h3 {
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* 滾動條美化 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 10px; }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+
+        .glass-card:active { transform: scale(0.98); }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            background: rgba(255,255,255,0.2);
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+
+        .tag.g1 { background: rgba(255, 99, 71, 0.4); } /* 一類 */
+        .tag.g2 { background: rgba(60, 179, 113, 0.4); } /* 二類 */
+        .tag.g3 { background: rgba(100, 149, 237, 0.4); } /* 三類 */
+        .tag.adj-i { background: rgba(255, 165, 0, 0.4); } /* i形容詞 */
+        .tag.adj-na { background: rgba(238, 130, 238, 0.4); } /* na形容詞 */
+
+        /* 測驗區 */
+        .quiz-section { text-align: center; }
+        .quiz-question { font-size: 1.3rem; font-weight: bold; margin: 15px 0; line-height: 1.4; }
+        .option-btn {
+            display: block; width: 100%; padding: 12px; margin: 8px 0;
+            border: none; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.25);
+            color: white; font-size: 1rem; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .option-btn:hover { background: rgba(255, 255, 255, 0.4); }
+        .option-btn.correct { background: rgba(75, 181, 67, 0.7); }
+        .option-btn.wrong { background: rgba(255, 71, 87, 0.7); }
+
+        /* 底部導覽列 */
+        .bottom-nav {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 400px; height: 65px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(25px);
+            border-radius: 35px;
+            border: 1px solid rgba(255,255,255,0.3);
+            display: flex; justify-content: space-evenly; align-items: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+
+        .nav-item {
+            color: white; opacity: 0.6; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; font-size: 0.7rem;
+            transition: opacity 0.3s;
+        }
+        .nav-item.active { opacity: 1; transform: scale(1.1); font-weight: bold; }
+        .nav-icon { font-size: 1.4rem; margin-bottom: 2px; }
+
+        /* 頁面切換 */
+        .page { display: none; animation: fadeIn 0.3s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 搜尋欄與分類按鈕 */
+        .search-bar {
+            width: 100%; padding: 12px; border-radius: 15px; border: none;
+            background: rgba(255,255,255,0.25); color: white; margin-bottom: 10px; outline: none;
+            box-sizing: border-box;
+        }
+        ::placeholder { color: rgba(255,255,255,0.7); }
+
+        .filter-container { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
+        .filter-btn {
+            background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2);
+            color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; white-space: nowrap; cursor: pointer;
+        }
+        .filter-btn.active { background: white; color: #667eea; font-weight: bold; }
+
+        .section-title { margin-top: 25px; margin-bottom: 10px; padding-left: 5px; border-left: 4px solid white; line-height: 1; font-size: 1.1rem;}
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <div id="home-page" class="page active">
+        <header>
+            <p style="opacity: 0.8; margin-bottom: 0;">N5 合格への道</p>
+            <h1>今日的特訓</h1>
+        </header>
+
+        <div class="glass-card quiz-section">
+            <h3>🔥 隨機挑戰</h3>
+            <p style="font-size: 0.9rem; opacity: 0.8;" id="quiz-status">準備好挑戰了嗎？</p>
+            <div id="daily-quiz-container"></div>
+            <button class="option-btn" onclick="generateQuiz()" style="margin-top:15px; background:rgba(0,0,0,0.2); width:auto; display:inline-block; padding: 8px 20px;">換一題</button>
+        </div>
+
+        <div class="section-title">快速學習</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="glass-card" onclick="switchTab('verbs')" style="margin-bottom:0; cursor:pointer;">
+                <span style="font-size:2rem;">🏃</span><br><b>動詞大全</b>
+                <div style="font-size:0.7rem; opacity:0.8;">自他動詞、分類</div>
+            </div>
+            <div class="glass-card" onclick="switchTab('grammar')" style="margin-bottom:0; cursor:pointer;">
+                <span style="font-size:2rem;">🧩</span><br><b>文法核心</b>
+                <div style="font-size:0.7rem; opacity:0.8;">助詞、句型</div>
+            </div>
+            <div class="glass-card" onclick="switchTab('vocab')" style="margin-bottom:0; cursor:pointer;">
+                <span style="font-size:2rem;">🌸</span><br><b>形容/接續</b>
+                <div style="font-size:0.7rem; opacity:0.8;">單字、連接詞</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="verbs-page" class="page">
+        <h2>動詞大師 (Verb)</h2>
+        <input type="text" class="search-bar" placeholder="搜尋動詞 (例: 行く)..." onkeyup="filterList('verb', this.value)">
+        
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterVerbGroup('all', this)">全部</button>
+            <button class="filter-btn" onclick="filterVerbGroup('一類', this)">一類 (U)</button>
+            <button class="filter-btn" onclick="filterVerbGroup('二類', this)">二類 (Ru)</button>
+            <button class="filter-btn" onclick="filterVerbGroup('三類', this)">三類 (Irreg)</button>
+        </div>
+
+        <div id="verb-list"></div>
+    </div>
+
+    <div id="grammar-page" class="page">
+        <h2>文法筆記 (Grammar)</h2>
+        <input type="text" class="search-bar" placeholder="搜尋文法..." onkeyup="filterList('grammar', this.value)">
+        <div id="grammar-list"></div>
+    </div>
+
+    <div id="vocab-page" class="page">
+        <h2>其他單字 (Vocab)</h2>
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterVocabType('all', this)">全部</button>
+            <button class="filter-btn" onclick="filterVocabType('i-adj', this)">い形容詞</button>
+            <button class="filter-btn" onclick="filterVocabType('na-adj', this)">な形容詞</button>
+            <button class="filter-btn" onclick="filterVocabType('conj', this)">接續詞/副詞</button>
+        </div>
+        <div id="vocab-list"></div>
+    </div>
+
+</div>
+
+<nav class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('home')">
+        <span class="nav-icon">🏠</span>首頁
+    </div>
+    <div class="nav-item" onclick="switchTab('verbs')">
+        <span class="nav-icon">📖</span>動詞
+    </div>
+    <div class="nav-item" onclick="switchTab('grammar')">
+        <span class="nav-icon">💡</span>文法
+    </div>
+    <div class="nav-item" onclick="switchTab('vocab')">
+        <span class="nav-icon">🗂️</span>單字
+    </div>
+</nav>
+
+<script>
+    // ================= 資料庫 (Database) =================
+    
+    // 1. 動詞資料庫 (擴充至 N5 核心動詞)
+    const verbsData = [
+        { word: "行きます", plain: "行く", reading: "いく", meaning: "去", group: "一類", trans: "自動詞", ex: "学校へ行く" },
+        { word: "来ます", plain: "来る", reading: "くる", meaning: "來", group: "三類", trans: "自動詞", ex: "日本へ来る" },
+        { word: "帰ります", plain: "帰る", reading: "かえる", meaning: "回家/回去", group: "一類", trans: "自動詞", ex: "うちへ帰る" },
+        { word: "食べます", plain: "食べる", reading: "たべる", meaning: "吃", group: "二類", trans: "他動詞", ex: "パンを食べる" },
+        { word: "飲みます", plain: "飲む", reading: "のむ", meaning: "喝", group: "一類", trans: "他動詞", ex: "水を飲む" },
+        { word: "見ます", plain: "見る", reading: "みる", meaning: "看", group: "二類", trans: "他動詞", ex: "映画を見る" },
+        { word: "聞きます", plain: "聞く", reading: "きく", meaning: "聽/問", group: "一類", trans: "他動詞", ex: "音楽を聞く" },
+        { word: "読みます", plain: "読む", reading: "よむ", meaning: "閱讀", group: "一類", trans: "他動詞", ex: "本を読む" },
+        { word: "書きます", plain: "書く", reading: "かく", meaning: "寫", group: "一類", trans: "他動詞", ex: "手紙を書く" },
+        { word: "話します", plain: "話す", reading: "はなす", meaning: "說話", group: "一類", trans: "他動詞", ex: "日本語を話す" },
+        { word: "買います", plain: "買う", reading: "かう", meaning: "買", group: "一類", trans: "他動詞", ex: "切符を買う" },
+        { word: "撮ります", plain: "撮る", reading: "とる", meaning: "拍照", group: "一類", trans: "他動詞", ex: "写真を撮る" },
+        { word: "します", plain: "する", reading: "する", meaning: "做", group: "三類", trans: "他動詞", ex: "宿題をする" },
+        { word: "会います", plain: "会う", reading: "あう", meaning: "見面", group: "一類", trans: "自動詞", ex: "友達に会う (助詞用ni)" },
+        { word: "待ちます", plain: "待つ", reading: "まつ", meaning: "等待", group: "一類", trans: "他動詞", ex: "バスを待つ" },
+        { word: "起きます", plain: "起きる", reading: "おきる", meaning: "起床", group: "二類", trans: "自動詞", ex: "朝6時に起きる" },
+        { word: "寝ます", plain: "寝る", reading: "ねる", meaning: "睡覺", group: "二類", trans: "自動詞", ex: "夜10時に寝る" },
+        { word: "貸します", plain: "貸す", reading: "かす", meaning: "借出", group: "一類", trans: "他動詞", ex: "ペンを貸す" },
+        { word: "借ります", plain: "借りる", reading: "かりる", meaning: "借入", group: "二類", trans: "他動詞", ex: "本を借りる" },
+        { word: "教えます", plain: "教える", reading: "おしえる", meaning: "教導/告訴", group: "二類", trans: "他動詞", ex: "住所を教える" },
+        { word: "習います", plain: "習う", reading: "ならう", meaning: "學習(向人學)", group: "一類", trans: "他動詞", ex: "ピアノを習う" },
+        { word: "かけます", plain: "かける", reading: "かける", meaning: "打(電話)/戴(眼鏡)", group: "二類", trans: "他動詞", ex: "電話をかける" },
+        { word: "わかります", plain: "わかる", reading: "わかる", meaning: "懂/明白", group: "一類", trans: "自動詞", ex: "日本語がわかる (助詞用ga)" },
+        { word: "あります", plain: "ある", reading: "ある", meaning: "有(物品)", group: "一類", trans: "自動詞", ex: "お金がある" },
+        { word: "います", plain: "いる", reading: "いる", meaning: "有(人/動物)", group: "二類", trans: "自動詞", ex: "猫がいる" },
+        { word: "泳ぎます", plain: "泳ぐ", reading: "およぐ", meaning: "游泳", group: "一類", trans: "自動詞", ex: "海で泳ぐ" },
+        { word: "遊びます", plain: "遊ぶ", reading: "あそぶ", meaning: "玩耍", group: "一類", trans: "自動詞", ex: "公園で遊ぶ" },
+        { word: "急ぎます", plain: "急ぐ", reading: "いそぐ", meaning: "趕快/急", group: "一類", trans: "自動詞", ex: "急いでください" },
+        { word: "開けます", plain: "開ける", reading: "あける", meaning: "打開", group: "二類", trans: "他動詞", ex: "ドアを開ける" },
+        { word: "閉めます", plain: "閉める", reading: "しめる", meaning: "關上", group: "二類", trans: "他動詞", ex: "窓を閉める" },
+        { word: "つけます", plain: "つける", reading: "つける", meaning: "開啟(電器)", group: "二類", trans: "他動詞", ex: "電気をつける" },
+        { word: "消します", plain: "消す", reading: "けす", meaning: "關閉(電器)/擦掉", group: "一類", trans: "他動詞", ex: "テレビを消す" },
+        { word: "立ちます", plain: "立つ", reading: "たつ", meaning: "站立", group: "一類", trans: "自動詞", ex: "ドアの前に立つ" },
+        { word: "座ります", plain: "座る", reading: "すわる", meaning: "坐下", group: "一類", trans: "自動詞", ex: "椅子に座る" },
+        { word: "入ります", plain: "入る", reading: "はいる", meaning: "進入", group: "一類", trans: "自動詞", ex: "部屋に入る" },
+        { word: "出ます", plain: "出る", reading: "でる", meaning: "出去/離開", group: "二類", trans: "自動詞", ex: "家を出る" },
+    ];
+
+    // 2. 文法資料庫 (N5 核心文法)
+    const grammarData = [
+        { title: "～は～です", level: "基礎", desc: "A 是 B。最基本的句子。", ex: "私は学生です。(我是學生)" },
+        { title: "助詞「を」", level: "助詞", desc: "表示動作的受詞。接在他動詞前。", ex: "ご飯を食べます。(吃飯)" },
+        { title: "助詞「で」 (地點)", level: "助詞", desc: "表示動作發生的「地點」。", ex: "図書館で勉強します。(在圖書館唸書)" },
+        { title: "助詞「で」 (工具)", level: "助詞", desc: "表示使用的方法、工具、交通工具。", ex: "バスで帰ります。(搭公車回去)" },
+        { title: "助詞「に」 (時間)", level: "助詞", desc: "表示具體的時間點。", ex: "6時に起きます。(6點起床)" },
+        { title: "助詞「に」 (對象)", level: "助詞", desc: "動作的對象 (給、借給、教、見面)。", ex: "友達に会います。(見朋友)" },
+        { title: "助詞「へ」", level: "助詞", desc: "表示移動的方向/目的地。", ex: "日本へ行きます。(去日本)" },
+        { title: "～ませんか", level: "句型", desc: "禮貌的邀約。「要不要...？」", ex: "一緒に映画を見ませんか。(要不要一起看電影？)" },
+        { title: "～ましょう", level: "句型", desc: "提議。「我們...吧！」", ex: "休みましょう。(休息吧)" },
+        { title: "～があります", level: "句型", desc: "表示「有」非生物 (物品、植物)。", ex: "机の上に本があります。" },
+        { title: "～がいます", level: "句型", desc: "表示「有」生物 (人、動物)。", ex: "教室に先生がいます。" },
+        { title: "欲しい / ～たい", level: "句型", desc: "表達慾望。「想要東西」用欲しい；「想做動作」用V-たい。", ex: "水が欲しいです / 水を飲みたいです。" },
+        { title: "て形 (Te-form)", level: "動詞變化", desc: "連接句子、請求、進行式都要用。變法：一類(音變)、二類(去masu加te)、三類(kute/shite)。", ex: "食べて、飲んで、行って、して" },
+        { title: "～てください", level: "句型", desc: "請做... (請求)。", ex: "ちょっと待ってください。(請稍等)" },
+        { title: "～ています", level: "句型", desc: "正在做... (現在進行式)。", ex: "今、ご飯を食べています。(正在吃飯)" },
+        { title: "～てもいいです", level: "句型", desc: "可以做...嗎？ (許可)", ex: "写真を撮ってもいいですか。(可以拍照嗎？)" },
+        { title: "～てはいけません", level: "句型", desc: "不可以做... (禁止)", ex: "ここでタバコを吸ってはいけません。" },
+        { title: "ない形 (Nai-form)", level: "動詞變化", desc: "動詞的否定普通形。一類(u變a加nai)、二類(去masu加nai)。", ex: "書かない、食べない、しない、こない" },
+        { title: "～ないでください", level: "句型", desc: "請不要做...", ex: "写真を撮らないでください。(請不要拍照)" },
+        { title: "た形 (Ta-form)", level: "動詞變化", desc: "動詞的過去普通形。變化規則同「て形」，只是te變ta，de變da。", ex: "食べた、飲んだ、行った" },
+        { title: "～たことがあります", level: "句型", desc: "曾經做過... (經驗)", ex: "日本へ行ったことがあります。(去過日本)" },
+        { title: "～たり～たりします", level: "句型", desc: "列舉動作 (做啦...做啦...之類的)。", ex: "本を読んだり、テレビを見たりします。" },
+    ];
+
+    // 3. 其他單字 (形容詞、副詞、接續詞)
+    const vocabData = [
+        { word: "大きい", reading: "おおきい", meaning: "大的", type: "i-adj" },
+        { word: "小さい", reading: "ちいさい", meaning: "小的", type: "i-adj" },
+        { word: "新しい", reading: "あたらしい", meaning: "新的", type: "i-adj" },
+        { word: "古い", reading: "ふるい", meaning: "舊的", type: "i-adj" },
+        { word: "いい / よい", reading: "いい", meaning: "好的", type: "i-adj" },
+        { word: "悪い", reading: "わるい", meaning: "壞的", type: "i-adj" },
+        { word: "暑い", reading: "あつい", meaning: "熱的 (天氣)", type: "i-adj" },
+        { word: "熱い", reading: "あつい", meaning: "熱的 (物體)", type: "i-adj" },
+        { word: "寒い", reading: "さむい", meaning: "冷的 (天氣)", type: "i-adj" },
+        { word: "冷たい", reading: "つめたい", meaning: "冰的 (物體)", type: "i-adj" },
+        { word: "難しい", reading: "むずかしい", meaning: "難的", type: "i-adj" },
+        { word: "易しい", reading: "やさしい", meaning: "簡單的", type: "i-adj" },
+        { word: "高い", reading: "たかい", meaning: "高的 / 貴的", type: "i-adj" },
+        { word: "安い", reading: "やすい", meaning: "便宜的", type: "i-adj" },
+        { word: "面白い", reading: "おもしろい", meaning: "有趣的", type: "i-adj" },
+        { word: "おいしい", reading: "おいしい", meaning: "好吃的", type: "i-adj" },
+        { word: "忙しい", reading: "いそがしい", meaning: "忙碌的", type: "i-adj" },
+        { word: "元気", reading: "げんき", meaning: "有精神/健康", type: "na-adj" },
+        { word: "親切", reading: "しんせつ", meaning: "親切", type: "na-adj" },
+        { word: "有名", reading: "ゆうめい", meaning: "有名", type: "na-adj" },
+        { word: "きれい", reading: "きれい", meaning: "漂亮/乾淨", type: "na-adj" },
+        { word: "便利", reading: "べんり", meaning: "方便", type: "na-adj" },
+        { word: "静か", reading: "しずか", meaning: "安靜", type: "na-adj" },
+        { word: "好き", reading: "すき", meaning: "喜歡", type: "na-adj" },
+        { word: "嫌い", reading: "きらい", meaning: "討厭", type: "na-adj" },
+        { word: "上手", reading: "じょうず", meaning: "擅長", type: "na-adj" },
+        { word: "下手", reading: "へた", meaning: "笨拙", type: "na-adj" },
+        { word: "そして", reading: "soshite", meaning: "然後/而且", type: "conj" },
+        { word: "それから", reading: "sorekara", meaning: "接著/還有", type: "conj" },
+        { word: "しかし", reading: "shikashi", meaning: "但是(正式)", type: "conj" },
+        { word: "でも", reading: "demo", meaning: "可是(口語)", type: "conj" },
+        { word: "だから", reading: "dakara", meaning: "所以", type: "conj" },
+        { word: "あまり (+否定)", reading: "amari", meaning: "不太...", type: "conj" },
+        { word: "全然 (+否定)", reading: "zenzen", meaning: "完全不...", type: "conj" },
+        { word: "たくさん", reading: "takusan", meaning: "很多", type: "conj" },
+        { word: "少し", reading: "sukoshi", meaning: "一點點", type: "conj" },
+    ];
+
+    // ================= 邏輯控制 (Logic) =================
+
+    let currentVerbFilter = 'all';
+    let currentVocabFilter = 'all';
+
+    window.onload = function() {
+        renderVerbs(verbsData);
+        renderGrammar(grammarData);
+        renderVocab(vocabData);
+        generateQuiz();
+    };
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+        const tabMap = { 'home': 0, 'verbs': 1, 'grammar': 2, 'vocab': 3 };
+        
+        document.getElementById(tabName + '-page').classList.add('active');
+        document.querySelectorAll('.nav-item')[tabMap[tabName]].classList.add('active');
+        
+        // 進入頁面時重置滾動位置
+        window.scrollTo(0,0);
+    }
+
+    // --- Render Functions ---
+
+    function renderVerbs(data) {
+        const container = document.getElementById('verb-list');
+        container.innerHTML = '';
+        data.forEach(v => {
+            // 決定標籤顏色
+            let groupClass = v.group.includes('一') ? 'g1' : (v.group.includes('二') ? 'g2' : 'g3');
+            
+            const html = `
+                <div class="glass-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:1.4rem; font-weight:bold;">${v.word}</span>
+                        <span style="font-size:0.9rem; opacity:0.7;">${v.plain}</span>
+                    </div>
+                    <div style="font-size:0.9rem; margin-bottom:5px;">${v.reading}</div>
+                    <div style="margin: 6px 0;">
+                        <span class="tag ${groupClass}">${v.group}</span>
+                        <span class="tag" style="background:rgba(255,255,255,0.15)">${v.trans}</span>
+                    </div>
+                    <div style="margin-top: 5px; font-weight:500;">${v.meaning}</div>
+                    <div style="font-size: 0.85rem; margin-top:5px; color:rgba(255,255,255,0.7); border-top:1px solid rgba(255,255,255,0.1); padding-top:4px;">
+                        例：${v.ex}
+                    </div>
+                </div>
+            `;
+            container.innerHTML += html;
+        });
+        if(data.length === 0) container.innerHTML = '<p style="text-align:center; opacity:0.6;">沒有找到符合的動詞</p>';
+    }
+
+    function renderGrammar(data) {
+        const container = document.getElementById('grammar-list');
+        container.innerHTML = '';
+        data.forEach(g => {
+            const html = `
+                <div class="glass-card">
+                    <div style="font-size:1.2rem; font-weight:bold; color: #fff;">${g.title}</div>
+                    <span class="tag" style="background:rgba(162, 210, 255, 0.3); margin: 5px 0;">${g.level}</span>
+                    <p style="font-size:0.95rem; opacity:0.9; margin: 8px 0;">${g.desc}</p>
+                    <div style="background:rgba(0,0,0,0.15); padding:10px; border-radius:10px; font-size:0.9rem;">
+                        ${g.ex}
+                    </div>
+                </div>
+            `;
+            container.innerHTML += html;
+        });
+    }
+
+    function renderVocab(data) {
+        const container = document.getElementById('vocab-list');
+        container.innerHTML = '';
+        data.forEach(v => {
+            let typeClass = '';
+            let typeName = '';
+            if(v.type === 'i-adj') { typeClass='adj-i'; typeName='い形'; }
+            else if(v.type === 'na-adj') { typeClass='adj-na'; typeName='な形'; }
+            else { typeClass='g3'; typeName='其他'; }
+
+            const html = `
+                <div class="glass-card" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-size:1.3rem; font-weight:bold;">${v.word}</div>
+                        <div style="font-size:0.8rem; opacity:0.8;">${v.reading}</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <span class="tag ${typeClass}">${typeName}</span>
+                        <div style="margin-top:5px;">${v.meaning}</div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML += html;
+        });
+    }
+
+    // --- Filter Functions ---
+
+    function filterList(type, query) {
+        const lowerQ = query.toLowerCase();
+        if (type === 'verb') {
+            const filtered = verbsData.filter(v => 
+                (currentVerbFilter === 'all' || v.group.includes(currentVerbFilter)) &&
+                (v.word.includes(query) || v.meaning.includes(query) || v.reading.includes(query) || v.plain.includes(query))
+            );
+            renderVerbs(filtered);
+        } else if (type === 'grammar') {
+            const filtered = grammarData.filter(g => 
+                g.title.includes(query) || g.desc.includes(query) || g.ex.includes(query)
+            );
+            renderGrammar(filtered);
+        }
+    }
+
+    function filterVerbGroup(group, btn) {
+        // UI Update
+        document.querySelectorAll('#verbs-page .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        currentVerbFilter = group === 'all' ? 'all' : group;
+        // Trigger search logic again to combine with text search if any
+        const searchInput = document.querySelector('#verbs-page .search-bar').value;
+        filterList('verb', searchInput);
+    }
+
+    function filterVocabType(type, btn) {
+         document.querySelectorAll('#vocab-page .filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        
+        if(type === 'all') {
+            renderVocab(vocabData);
+        } else {
+            const filtered = vocabData.filter(v => v.type === type);
+            renderVocab(filtered);
+        }
+    }
+
+    // --- Quiz Logic (Enhanced) ---
+
+    function generateQuiz() {
+        const container = document.getElementById('daily-quiz-container');
+        const status = document.getElementById('quiz-status');
+        document.getElementById('quiz-result')?.remove(); // 清除舊結果
+        status.innerText = "請選擇正確答案：";
+
+        // 隨機決定題型：0=動詞意思, 1=動詞讀音, 2=形容詞意思, 3=文法填空(簡單版)
+        const type = Math.floor(Math.random() * 4);
+        
+        let questionText = '';
+        let correctAnswer = '';
+        let options = [];
+
+        if (type === 0 || type === 1) { // 動詞題
+            const target = verbsData[Math.floor(Math.random() * verbsData.length)];
+            if (type === 0) {
+                questionText = `動詞「${target.plain}」的意思是？`;
+                correctAnswer = target.meaning;
+                options = verbsData.filter(v => v !== target).sort(() => 0.5 - Math.random()).slice(0, 3).map(v => v.meaning);
+            } else {
+                questionText = `「${target.word}」的讀音是？`;
+                correctAnswer = target.reading;
+                options = verbsData.filter(v => v !== target).sort(() => 0.5 - Math.random()).slice(0, 3).map(v => v.reading);
+            }
+        } else if (type === 2) { // 形容詞/單字題
+            const target = vocabData[Math.floor(Math.random() * vocabData.length)];
+            questionText = `「${target.word}」的意思是？`;
+            correctAnswer = target.meaning;
+            options = vocabData.filter(v => v !== target).sort(() => 0.5 - Math.random()).slice(0, 3).map(v => v.meaning);
+        } else { // 助詞/文法題 (從文法例句挖空)
+            // 篩選有助詞的例句 (簡單篩選)
+            const particleGrammar = grammarData.filter(g => g.level === '助詞');
+            const target = particleGrammar[Math.floor(Math.random() * particleGrammar.length)];
+            
+            // 嘗試正則抓取助詞 (簡單版，抓 wa, ga, o, ni, de, he)
+            // 這裡為了簡單，我們手動設計幾個固定的助詞題，或者從例句自動生成
+            // 為了代碼穩定，這裡使用一個簡單的預設題庫模式
+            const questions = [
+                { q: "ご飯＿食べます。(吃)", a: "を", opts: ["が", "に", "で"] },
+                { q: "学校＿行きます。(去)", a: "へ", opts: ["を", "で", "が"] },
+                { q: "バス＿帰ります。(交通工具)", a: "で", opts: ["に", "を", "へ"] },
+                { q: "6時＿起きます。(時間)", a: "に", opts: ["を", "で", "へ"] },
+                { q: "私＿学生です。", a: "は", opts: ["を", "に", "で"] }
+            ];
+            const qData = questions[Math.floor(Math.random() * questions.length)];
+            questionText = qData.q;
+            correctAnswer = qData.a;
+            options = qData.opts;
+        }
+
+        options.push(correctAnswer);
+        options.sort(() => 0.5 - Math.random());
+
+        let optionsHtml = '';
+        options.forEach(opt => {
+            optionsHtml += `<button class="option-btn" onclick="checkAnswer(this, '${opt}', '${correctAnswer}')">${opt}</button>`;
+        });
+
+        container.innerHTML = `
+            <div class="quiz-question">${questionText}</div>
+            ${optionsHtml}
+            <div id="quiz-result" style="margin-top:15px; font-weight:bold; min-height:24px;"></div>
+        `;
+    }
+
+    function checkAnswer(btn, selected, correct) {
+        const resultDiv = document.getElementById('quiz-result');
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true); // 鎖定
+
+        if (selected === correct) {
+            btn.classList.add('correct');
+            resultDiv.innerHTML = "✨ 正解！太厲害了！";
+            resultDiv.style.color = "#4bb543";
+        } else {
+            btn.classList.add('wrong');
+            resultDiv.innerHTML = `❌ 哎呀！正確答案是：${correct}`;
+            resultDiv.style.color = "#ff4757";
+            allBtns.forEach(b => {
+                if(b.innerText === correct) b.classList.add('correct');
+            });
+        }
+    }
+
+</script>
+
+</body>
+</html>
